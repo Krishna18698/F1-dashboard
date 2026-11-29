@@ -64,15 +64,28 @@ const CACHE_KEY = "pitwall:lastResult";
 const fresher = (next: Res, prev: Res | null) =>
   !prev || next.session_name === prev.session_name || (next.endedAtMs ?? 0) >= (prev.endedAtMs ?? 0);
 
-export default function SessionResults() {
-  const [r, setR] = useState<Res | null>(null);
+export type TickerResult = Res;
+
+export default function SessionResults({ initial }: { initial?: Res | null }) {
+  // The server's answer, drawn from the first frame. Starting from the browser's saved copy
+  // instead showed the PREVIOUS session until the first poll returned — "Qualifying · RESULT"
+  // for seconds over a race that was on track, on every first visit.
+  const seeded = showable(initial ?? null) ? initial! : null;
+  const [r, setR] = useState<Res | null>(seeded);
   // The poll loop is created once (empty dep array), so reading `r` inside it would always see
   // the first render's value. The ref tracks what is actually on screen.
-  const latest = useRef<Res | null>(null);
+  const latest = useRef<Res | null>(seeded);
 
   useEffect(() => {
     let on = true;
-    let hydrated = false;
+    // With a server answer the saved copy is only ever older, so it is not consulted; it is
+    // brought up to date instead. Without one (the server ran out of time), it fills in as before.
+    let hydrated = latest.current != null;
+    if (hydrated) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(latest.current));
+      } catch {}
+    }
     let timer: ReturnType<typeof setTimeout>;
     // Guards against the visibilitychange handler below firing while a poll is already in
     // flight and spawning a second, overlapping one (same race useF1Live's poll loop had).

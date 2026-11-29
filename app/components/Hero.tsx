@@ -2,7 +2,7 @@ import { Race, weekendSessions } from "@/lib/jolpica";
 import { lapRecord } from "@/lib/lapRecords";
 import type { LiveStatus } from "./useLiveStatus";
 import SessionSchedule from "./SessionSchedule";
-import SessionResults from "./SessionResults";
+import SessionResults, { type TickerResult } from "./SessionResults";
 
 function formatWindow(race: Race): string {
   const start = race.FirstPractice?.date ?? race.date;
@@ -20,10 +20,13 @@ export default function Hero({
   race,
   initialLiveStatus,
   nowMs,
+  initialResult,
 }: {
   race: Race | null;
   initialLiveStatus?: LiveStatus;
   nowMs?: number;
+  /** The ticker's first frame, from the server (see app/page.tsx). */
+  initialResult?: TickerResult | null;
 }) {
   if (!race) {
     return (
@@ -93,7 +96,7 @@ export default function Hero({
         )}
       </div>
 
-      <SessionResults />
+      <SessionResults initial={initialResult} />
     </section>
   );
 }

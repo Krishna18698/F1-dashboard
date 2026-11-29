@@ -147,7 +147,8 @@ through the live view. Click any image for full size.
   moves on to the next round by itself, including a tab that was asleep when the race ended.
 - **Rolling results ticker** — the latest session's classification scrolls across the hero
   card, and auto-hides 24h after the session ends. While a session is on track it shows that
-  session's running order instead, badged **LIVE**.
+  session's running order instead, badged **LIVE**. It opens on the current session, not on the
+  previous one this browser saw last.
 
 ### Everything else
 - **Paddock Intel** — latest F1 news pulled from public RSS.
@@ -259,10 +260,7 @@ app/
   loading.tsx                 # route-level shimmer skeleton
   api/
     f1live/route.ts           # live map + timing; the mode priority chain lives here
-    f1results/route.ts        # the session on track, else the latest finished classification
-                              #   — OpenF1, socket, session snapshot, round snapshot, then
-                              #   archive; every tier that yields a finished result writes
-                              #   it back to the session snapshot
+    f1results/route.ts        # the ticker's poll; serves lib/latestSessionResult.ts
     racecontrol/route.ts      # race control messages + track status
     replay/sessions/route.ts  # the seasons and sessions the replay picker offers
     championship/route.ts     # live championship projection
@@ -287,6 +285,11 @@ app/
       liveTypes.ts            # shape of the rendered session state
       framesStore.ts          # position buffer, decoupled from React state
 lib/
+  latestSessionResult.ts      # the hero ticker: the session on track, else the latest finished
+                              #   classification — OpenF1, socket, session snapshot, round
+                              #   snapshot, then archive; every tier that yields a finished
+                              #   result writes it back to the session snapshot. Also rendered
+                              #   into the page, so the ticker's first frame is already current
   live/
     liveSocket.ts             # LIVE · F1's live-timing WebSocket. One shared connection,
                               #   opened only inside a schedule window; plus a fresh,

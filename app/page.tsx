@@ -29,13 +29,18 @@ import LiveSection from "./components/live/LiveSection";
 import { applyToConstructors, applyToDrivers, pointsFor } from "@/lib/championshipPoints";
 import { getRoundResult, isGrandPrix, roundStoreConfigured, saveRoundResult } from "@/lib/store/roundResults";
 import { liveSocketResults } from "@/lib/live/liveSocket";
+import { latestSessionResult } from "@/lib/latestSessionResult";
+import type { TickerResult } from "./components/SessionResults";
 
 export const dynamic = "force-dynamic";
+
+/** How long the page waits for the ticker's first frame before leaving it to the client. */
+const TICKER_SEED_BUDGET_MS = 2000;
 
 export default async function Page() {
   // News is not in this batch: it streams in on its own (see the Paddock Intel section), so a
   // slow RSS provider can't hold back the race data.
-  const [rawNext, rawDrivers, rawConstructors, schedule, standingsRound, winners, liveStatus, finished] =
+  const [rawNext, rawDrivers, rawConstructors, schedule, standingsRound, winners, liveStatus, finished, tickerResult] =
     await Promise.all([
       getNextRace(),
       getDriverStandings().catch(() => []),
@@ -62,6 +67,15 @@ export default async function Page() {
           return null;
         }
       })(),
+      // The ticker's first frame, so it opens on the current session rather than on whatever
+      // this browser saved last time — that showed the previous session for seconds on every
+      // first visit (Qualifying's result over a race that was on track). Same tiers as the
+      // ticker's poll, minus the multi-megabyte archive and the store write, and capped so a
+      // slow source can't hold the page: past the cap the ticker starts as it always did.
+      Promise.race([
+        latestSessionResult({ archive: false, store: false }).catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), TICKER_SEED_BUDGET_MS)),
+      ]),
     ]);
 
   // Standings after the PREVIOUS round → movement arrows (needs standingsRound, so a 2nd pass;
@@ -247,7 +261,12 @@ export default async function Page() {
       <TokenBanner />
 
       <div className="flex flex-col gap-10">
-        <Hero race={nextRace} initialLiveStatus={liveStatus} nowMs={requestNow()} />
+        <Hero
+          race={nextRace}
+          initialLiveStatus={liveStatus}
+          nowMs={requestNow()}
+          initialResult={tickerResult?.status === "ok" ? (tickerResult as TickerResult) : null}
+        />
 
         {/* This weekend's sessions (local time) — above the season calendar */}
         {nextRace && (
