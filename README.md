@@ -148,7 +148,8 @@ through the live view. Click any image for full size.
 - **Rolling results ticker** — the latest session's classification scrolls across the hero
   card, and auto-hides 24h after the session ends. While a session is on track it shows that
   session's running order instead, badged **LIVE**. It opens on the current session, not on the
-  previous one this browser saw last.
+  previous one this browser saw last, and never shows another session's result while one is on
+  track.
 
 ### Everything else
 - **Paddock Intel** — latest F1 news pulled from public RSS.

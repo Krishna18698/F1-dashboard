@@ -61,16 +61,26 @@ const CACHE_KEY = "pitwall:lastResult";
 // runs (a session F1's feed had under another session's name ended up with an estimated end
 // later than its real one), and `>=` then refused its final result, leaving the bar on
 // "· LIVE" with a mid-session order until the next session started.
+/** A finished result for a session other than the one on track: the previous session. */
+const contradicts = (d: Res, onTrack: string | null) => !!onTrack && !d.live && d.session_name !== onTrack;
+
 const fresher = (next: Res, prev: Res | null) =>
   !prev || next.session_name === prev.session_name || (next.endedAtMs ?? 0) >= (prev.endedAtMs ?? 0);
 
 export type TickerResult = Res;
 
-export default function SessionResults({ initial }: { initial?: Res | null }) {
+export default function SessionResults({ initial, onTrack = null }: { initial?: Res | null; onTrack?: string | null }) {
+  // The first frame never contradicts the hero. With a session on track (`onTrack`, the same
+  // server answer that puts "On track now" on the hero), a finished result for any other session
+  // is the previous one, and waiting for the first poll beats drawing it. The page's own answer
+  // is not enough to rule that out: on the live site the page render could not reach the live
+  // feed while the ticker's poll could, so it seeded Qualifying's result over the Qatar race.
+  // First frame only — later polls follow the server, which knows when the session has changed.
+  const [onTrackAtLoad] = useState(onTrack);
   // The server's answer, drawn from the first frame. Starting from the browser's saved copy
   // instead showed the PREVIOUS session until the first poll returned — "Qualifying · RESULT"
   // for seconds over a race that was on track, on every first visit.
-  const seeded = showable(initial ?? null) ? initial! : null;
+  const seeded = showable(initial ?? null) && !contradicts(initial!, onTrackAtLoad) ? initial! : null;
   const [r, setR] = useState<Res | null>(seeded);
   // The poll loop is created once (empty dep array), so reading `r` inside it would always see
   // the first render's value. The ref tracks what is actually on screen.
@@ -99,7 +109,7 @@ export default function SessionResults({ initial }: { initial?: Res | null }) {
           const cached = localStorage.getItem(CACHE_KEY);
           if (cached && on) {
             const parsed = JSON.parse(cached) as Res;
-            if (showable(parsed)) {
+            if (showable(parsed) && !contradicts(parsed, onTrackAtLoad)) {
               latest.current = parsed;
               setR(parsed); // don't restore something we won't render
             }
@@ -154,7 +164,7 @@ export default function SessionResults({ initial }: { initial?: Res | null }) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [onTrackAtLoad]);
 
   // Render nothing until there's a current, showable result — no reserved-height
   // placeholder, so the bar can't flash in and collapse out (that slid the page).

@@ -111,7 +111,7 @@ export default function Hero({
         )}
       </div>
 
-      <SessionResults initial={initialResult} />
+      <SessionResults initial={initialResult} onTrack={initialLiveStatus?.live ? (initialLiveStatus.name ?? null) : null} />
     </section>
   );
 }
