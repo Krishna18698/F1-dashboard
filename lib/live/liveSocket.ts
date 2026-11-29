@@ -131,9 +131,15 @@ async function feedWindowOpen(): Promise<boolean> {
   if (open === null) {
     try {
       const now = Date.now();
-      open = (await flatSessions()).some(
-        (s) => now >= s.startMs - SOCKET_OPEN_BEFORE_MS && now <= s.endMs + SOCKET_OPEN_AFTER_MS,
-      );
+      // Only a YES counts from the index. It lists a session once F1 publishes that session's
+      // feed, which can be well after it starts (the Qatar race was still missing 40 minutes
+      // in), and an index F1 refuses comes back empty rather than as an error. Its silence is
+      // "no answer", so it falls through to OPEN below; read as "nothing on", it kept the
+      // socket shut through the Qatar race on a machine Jolpica was refusing (403).
+      const sessions = await flatSessions();
+      if (sessions.some((s) => now >= s.startMs - SOCKET_OPEN_BEFORE_MS && now <= s.endMs + SOCKET_OPEN_AFTER_MS)) {
+        open = true;
+      }
     } catch {
       open = null;
     }

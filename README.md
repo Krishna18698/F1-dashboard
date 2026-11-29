@@ -333,7 +333,9 @@ it can only ever report "nothing is live" — which the schedule already knows f
 opens **5 minutes before** a scheduled session and closes **5 minutes after**, and midweek it
 is never opened at all. The window comes from Jolpica, then F1's own `Index.json` if that
 fails, then fails **open** — a schedule we could not fetch must never be the reason a live
-session looks dead. An established connection is never dropped mid-session.
+session looks dead. `Index.json` can only say yes: F1 lists a session there once its feed is
+published, which can be well after it starts, so a session missing from it is no answer rather
+than "nothing on". An established connection is never dropped mid-session.
 
 ### How results and points survive after the flag
 
