@@ -5,6 +5,7 @@
  */
 
 import { postEndLiveMs, PRE_START_LIVE_MS } from "./sessionWindows";
+import bundledSchedule from "../data/schedule-2026.json";
 const BASE = "https://api.jolpi.ca/ergast/f1";
 export const SEASON = "2026";
 
@@ -12,13 +13,26 @@ export const SEASON = "2026";
 // session (its own lag aside). Standings change only a few times per weekend.
 const REVALIDATE = 600;
 
+// The last good answer per path, served whenever Jolpica refuses or fails. Without it one failed
+// request emptied the whole page: on Qatar race day Jolpica answered this server 403 (while curl
+// from the same machine got 200), the schedule came back empty, and the hero read "Season
+// complete" with "Standings unavailable" underneath, with the race on track.
+const lastGood = new Map<string, unknown>();
+
 async function get<T>(path: string, revalidate: number = REVALIDATE): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    next: { revalidate },
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) throw new Error(`Jolpica ${path} → ${res.status}`);
-  return (await res.json()) as T;
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      next: { revalidate },
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`Jolpica ${path} → ${res.status}`);
+    const data = (await res.json()) as T;
+    lastGood.set(path, data);
+    return data;
+  } catch (e) {
+    if (lastGood.has(path)) return lastGood.get(path) as T;
+    throw e;
+  }
 }
 
 /* ----------------------------- Shared types ----------------------------- */
@@ -244,8 +258,16 @@ export async function getStandingsRound(): Promise<number> {
 }
 
 export async function getSchedule(): Promise<Race[]> {
-  const d = await get<{ MRData: { RaceTable: { Races: Race[] } } }>(`/${SEASON}/`);
-  return d.MRData.RaceTable.Races ?? [];
+  try {
+    const d = await get<{ MRData: { RaceTable: { Races: Race[] } } }>(`/${SEASON}/`);
+    return d.MRData.RaceTable.Races ?? [];
+  } catch (e) {
+    // Nothing remembered either (a fresh server): the calendar as published, shipped with the
+    // app. Weekend dates only move when a round is rescheduled, and a delayed session's new
+    // start comes from F1 and the FIA (lib/sessionStarts.ts), never from this.
+    if (bundledSchedule.season === SEASON && bundledSchedule.races.length) return bundledSchedule.races as Race[];
+    throw e;
+  }
 }
 
 /**

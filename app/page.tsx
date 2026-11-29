@@ -266,6 +266,7 @@ export default async function Page() {
           initialLiveStatus={liveStatus}
           nowMs={requestNow()}
           initialResult={tickerResult?.status === "ok" ? (tickerResult as TickerResult) : null}
+          scheduleMissing={schedule.length === 0}
         />
 
         {/* This weekend's sessions (local time) — above the season calendar */}

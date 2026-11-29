@@ -3,6 +3,7 @@ import { lapRecord } from "@/lib/lapRecords";
 import type { LiveStatus } from "./useLiveStatus";
 import SessionSchedule from "./SessionSchedule";
 import SessionResults, { type TickerResult } from "./SessionResults";
+import RetryRefresh from "./RetryRefresh";
 
 function formatWindow(race: Race): string {
   const start = race.FirstPractice?.date ?? race.date;
@@ -21,13 +22,27 @@ export default function Hero({
   initialLiveStatus,
   nowMs,
   initialResult,
+  scheduleMissing = false,
 }: {
   race: Race | null;
   initialLiveStatus?: LiveStatus;
   nowMs?: number;
   /** The ticker's first frame, from the server (see app/page.tsx). */
   initialResult?: TickerResult | null;
+  /** The schedule could not be loaded at all — so "no next race" means nothing yet. */
+  scheduleMissing?: boolean;
 }) {
+  // A schedule that failed to load is not the end of the season. Saying so sent a visitor away on
+  // Qatar race day; this says what happened and keeps asking the server until it has one.
+  if (!race && scheduleMissing) {
+    return (
+      <section className="carbon-bg rounded-xl p-8 text-white">
+        <p className="eyebrow text-xs text-white/50">Schedule unavailable</p>
+        <h2 className="font-display mt-2 text-3xl italic">Couldn&apos;t load the calendar. Retrying…</h2>
+        <RetryRefresh />
+      </section>
+    );
+  }
   if (!race) {
     return (
       <section className="carbon-bg rounded-xl p-8 text-white">

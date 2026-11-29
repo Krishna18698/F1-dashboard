@@ -163,7 +163,7 @@ through the live view. Click any image for full size.
 
 | Data | Source | Key needed? |
 | --- | --- | --- |
-| Standings, calendar, next race/sessions | [Jolpica-F1](https://github.com/jolpica/jolpica-f1) (Ergast successor) | No |
+| Standings, calendar, next race/sessions | [Jolpica-F1](https://github.com/jolpica/jolpica-f1) (Ergast successor). When it can't be reached, each answer falls back to the last good one; the calendar also ships with the app (`data/schedule-2026.json`), so a failed fetch never reads as "Season complete" | No |
 | Delayed session starts (hero countdown, weekend schedule) | Race Control's "… WILL START AT", then the FIA's re-issued event timetable PDF (`fia.com` documents), then F1's `Index.json`; Jolpica's times never change once published | No |
 | Circuit outlines (for the track map + corner numbers) | [MultiViewer](https://multiviewer.app/) circuits API | No |
 | Paddock Intel news | Motorsport / Autosport / Formula1.com RSS | No |
@@ -318,7 +318,8 @@ lib/
                               #   the Vercel instance running until it's done
   sessionWindows.ts           # every timing constant more than one file needs
   timingTypes.ts              # timing data shapes (pure types, no network)
-  jolpica.ts                  # standings / calendar / weekend sessions / winners
+  jolpica.ts                  # standings / calendar / weekend sessions / winners; serves the
+                              #   last good answer, then the shipped calendar, when Jolpica fails
   fiaTimetable.ts             # session starts from the FIA's newest timetable PDF (delays)
   sessionStarts.ts            # applies those official starts over Jolpica's schedule
   championshipPoints.ts       # 2026 points tables + applying a session to standings
