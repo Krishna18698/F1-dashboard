@@ -246,8 +246,7 @@ end-to-end flows.
 
 ## Deploy
 
-See [DEPLOY.md](DEPLOY.md) for deploying your own private instance to Vercel's free tier
-(with an optional `DASHBOARD_PASSWORD` HTTP Basic gate).
+See [DEPLOY.md](DEPLOY.md) for deploying your own instance to Vercel's free tier.
 
 ## Architecture
 

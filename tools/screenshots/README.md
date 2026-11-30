@@ -25,7 +25,7 @@ npm test                   # end-to-end flows (must pass)
 
 - **Throwaway copy of the app.** Each scenario runs `next dev` on port 3100 from `.work/app`, a
   fresh copy of `app/`, `lib/`, `data/`, `public/` and the configs. No `.env*` file is copied, so
-  there's no F1 token, no Supabase and no password. The copy is deleted when its server stops. Anything a scenario changes (the TEST replay
+  there's no F1 token and no Supabase. The copy is deleted when its server stops. Anything a scenario changes (the TEST replay
   switch in `lib/live/liveConfig.ts`, `devIndicators: false`) is changed in that copy only — the
   working tree is never touched.
 - **Fixed clock.** `lib/preload.cjs` is `--require`d into the server and pins `Date` to the

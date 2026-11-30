@@ -7,10 +7,10 @@ import path from "path";
 import { spawn, execFileSync } from "child_process";
 import { REPO, WORK, FIXTURES, PORT, TIMEZONE, HERE } from "../config.mjs";
 
-const COPY = ["app", "lib", "data", "public", "proxy.ts", "next.config.ts", "package.json", "tsconfig.json", "postcss.config.mjs"];
+const COPY = ["app", "lib", "data", "public", "next.config.ts", "package.json", "tsconfig.json", "postcss.config.mjs"];
 export const APP = path.join(WORK, "app");
 
-/** Fresh copy of the app's source. No .env files come across: no token, no Supabase, no password. */
+/** Fresh copy of the app's source. No .env files come across: no token, no Supabase. */
 export function prepareWorkspace(scenario) {
   fs.rmSync(path.join(APP), { recursive: true, force: true, filter: undefined });
   fs.mkdirSync(APP, { recursive: true });
@@ -94,7 +94,7 @@ export async function startServer(scenario, { record = false } = {}) {
   await stopServer();
   prepareWorkspace(scenario);
   const env = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(F1_TV_TOKEN|SUPABASE|DASHBOARD_PASSWORD|CRON_SECRET|OPENF1)/.test(k))),
+    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(F1_TV_TOKEN|SUPABASE|CRON_SECRET|OPENF1)/.test(k))),
     ...(scenario.ownerToken ? { F1_TV_TOKEN: DUMMY_TOKEN } : {}),
     TZ: TIMEZONE,
     SHOT_NOW: scenario.now,

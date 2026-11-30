@@ -1,18 +1,20 @@
-# Deploy your private dashboard for free (Vercel)
+# Deploy your dashboard for free (Vercel)
 
-Get your dashboard live at a URL you can open from anywhere — **free, no card, only you**.
+Get your dashboard live at a URL you can open from anywhere — **free, no card**.
 
 ## Why Vercel
 
 Everything runs inside Vercel's free **Hobby** tier — no credit card, one daily cron, one
-function region. A password gate (`DASHBOARD_PASSWORD`) keeps it private to you.
+function region.
 
 The connection to F1 is a WebSocket held per server process, but it is only opened inside a
 window around a scheduled session (5 min before → 5 min after) and never midweek, so a
 serverless deployment is not paying to keep anything alive between race weekends.
 
-> Personal/non-commercial use only — that's exactly what the free Hobby tier is for, and
-> you must never expose your F1 TV token publicly (the password gate prevents that).
+> Personal/non-commercial use only — that's exactly what the free Hobby tier is for.
+> The URL is open to anyone who has it. `F1_TV_TOKEN` itself never leaves the server, but with
+> it set every visitor gets what your subscription unlocks (car positions, telemetry), so leave
+> it unset on a deployment you share.
 
 ## One-time setup (~5 min)
 
@@ -22,7 +24,6 @@ serverless deployment is not paying to keep anything alive between race weekends
 
    | Name | Required | Value |
    | --- | --- | --- |
-   | `DASHBOARD_PASSWORD` | strongly recommended | any password you choose |
    | `F1_TV_TOKEN` | optional | your F1 TV `subscriptionToken` (the `eyJ…` JWT). Without it you still get a real-time timing board — just no map or telemetry |
    | `SUPABASE_URL` | optional | `https://<ref>.supabase.co` — see below |
    | `SUPABASE_SERVICE_ROLE_KEY` | optional | the **service_role** key, not `anon` |
@@ -36,8 +37,6 @@ serverless deployment is not paying to keep anything alive between race weekends
    `iad1` (US East), and if you are elsewhere every dynamic page load pays a round trip to
    Virginia before any work starts. Moving a Mumbai-based deployment from `iad1` to `bom1`
    took typical page loads from ~0.5 s to ~0.2 s.
-5. Open it from your phone anywhere → browser asks for login → **username: anything**,
-   **password: your `DASHBOARD_PASSWORD`**. Only you get in.
 
 ## Keeping results after a race (optional, ~5 min)
 
