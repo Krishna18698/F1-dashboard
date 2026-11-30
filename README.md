@@ -373,6 +373,7 @@ back to socket → archive → Jolpica as before.
 - Built with the latest Next.js (App Router) + Tailwind v4. The only database is an
   optional two-table Supabase project for finished results; everything else is
   fetched and cached at the fetch layer.
-- Uses F1's undocumented live-timing feed (the same one FastF1 / MultiViewer use) — free and
-  fine for **personal** use, but unofficial and not for commercial/public deployment.
+- Uses F1's undocumented live-timing feed (the same one FastF1 / MultiViewer use). It's
+  unofficial and F1 doesn't license it to third parties. This site is free and non-commercial,
+  and its public deployment runs without an F1 TV token, so it never shares a subscription.
 - Not affiliated with Formula 1. Data © their respective providers.
