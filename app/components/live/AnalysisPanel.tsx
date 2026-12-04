@@ -63,11 +63,7 @@ export default function AnalysisPanel({ s }: { s: LiveState }) {
           </ol>
         ) : (
           <p className="py-6 text-center text-sm text-white/60">
-            {updates.length
-              ? "Nothing of this kind yet."
-              : s.mode === "race"
-                ? "Overtakes, cars closing in, flags, retirements and penalties appear here as they happen."
-                : "Flags, retirements and penalties appear here as they happen."}
+            {updates.length ? "Nothing of this kind yet." : "Overtakes, cars closing in, flags, retirements and penalties appear here as they happen."}
           </p>
         )}
       </div>

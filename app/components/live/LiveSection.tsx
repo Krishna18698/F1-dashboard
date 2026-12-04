@@ -567,8 +567,8 @@ export default function LiveSection({ serverKnowsNothingLive = false }: { server
         </div>
       )}
 
-      {/* Not in qualifying: the board and the map already tell it. */}
-      {s.mode !== "quali" && <AnalysisPanel s={s} />}
+      {/* Races only. In qualifying and practice the board and the map already tell it. */}
+      {s.mode === "race" && <AnalysisPanel s={s} />}
 
       {/* `trackingReady` normally holds Race Control back until the map has frames, so the
           two don't appear out of order. With no map at all there are no frames to wait for —

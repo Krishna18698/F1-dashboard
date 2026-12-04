@@ -112,11 +112,11 @@ through the live view. Click any image for full size.
 - **Race Control** — a right-side panel that pops the latest messages on anything new
   (flags, Safety Car/VSC, penalties, investigations) and opens into the full timestamped
   history for the session, with a live track-status banner.
-- **Session Analysis** — a card under the running order in races and practice (not qualifying)
+- **Session Analysis** — a card under the running order in races (not qualifying or practice)
   that puts the session into words as it happens, on the map's clock, so nothing appears before
   the cars get there. **All** is a ticker of the latest five events, each new one pushing the
   oldest off; **Incidents** (flags, retirements, penalties and investigations) and **Battles**
-  (overtakes and cars closing in, race only) list everything so far. Each event shows its lap
+  (overtakes and cars closing in) list everything so far. Each event shows its lap
   and time: the time of day live, the time into the session in a replay. It's worked out in the
   browser, so it covers what happened while the page was open; a jump in a replay starts it over.
 - **Replay controls** — pick any session from 2023 on, pause, skip 30 s, play at 1×, 2× or 4×,
